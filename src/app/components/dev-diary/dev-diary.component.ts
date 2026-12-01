@@ -178,7 +178,7 @@ const YOUTUBE_ID = /^[\w-]{11}$/;
 
           <!-- Tabs: one tab stop (roving tabindex), arrow keys / Home / End move between tabs -->
           <div class="dev-diary__dotsnav" role="tablist" aria-label="Choose screenshot">
-            @for (shot of shots; track shot.src; let i = $index) {
+            @for (shot of shots; track shot.caption; let i = $index) {
               <button
                 type="button"
                 role="tab"
@@ -228,12 +228,15 @@ export class DevDiaryComponent {
 
   readonly shots: readonly Shot[] = [
     {
+      // Poster is a local screenshot, so nothing is requested from Google until the visitor
+      // presses play (the embed itself is youtube-nocookie). To use a custom thumbnail, add
+      // assets-src/screenshots/walkthrough.png, run `npm run images` and change the name here.
+      ...screenshot(
+        'dashboard',
+        'youtube.com/watch?v=55LaswfdIHc',
+        'Watch the full walkthrough on YouTube'
+      ),
       type: 'video',
-      src: 'https://img.youtube.com/vi/55LaswfdIHc/maxresdefault.jpg',
-      width: 1280,
-      height: 720,
-      url: 'youtube.com/watch?v=55LaswfdIHc',
-      caption: 'Watch the full walkthrough on YouTube',
       youtubeId: '55LaswfdIHc'
     },
     screenshot(

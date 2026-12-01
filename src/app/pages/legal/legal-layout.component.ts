@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FooterComponent } from '../../components/footer/footer.component';
 import { LogoComponent } from '../../components/logo/logo.component';
+import { LAUNCH } from '../../content/site';
 
 @Component({
   selector: 'app-legal-layout',
@@ -26,9 +27,9 @@ import { LogoComponent } from '../../components/logo/logo.component';
           <p class="legal__updated">Last updated: {{ lastUpdated() }}</p>
 
           <div class="legal__notice">
-            <strong>Placeholder document.</strong> CareVoice is pre-launch (early 2027). This page
-            is a template and does not yet constitute a binding legal agreement. Final wording will
-            be reviewed by counsel before launch.
+            <strong>Placeholder document.</strong> CareVoice is pre-launch ({{ launchLabel }}). This
+            page is a template and does not yet constitute a binding legal agreement. Final wording
+            will be reviewed by counsel before launch.
           </div>
 
           <div class="legal__body">
@@ -45,4 +46,6 @@ import { LogoComponent } from '../../components/logo/logo.component';
 export class LegalLayoutComponent {
   readonly title = input.required<string>();
   readonly lastUpdated = input('July 2026');
+
+  protected readonly launchLabel = LAUNCH.label.toLowerCase();
 }

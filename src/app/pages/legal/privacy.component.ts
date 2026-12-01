@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { CONTACT } from '../../content/site';
 import { LegalLayoutComponent } from './legal-layout.component';
 
 @Component({
@@ -6,7 +7,7 @@ import { LegalLayoutComponent } from './legal-layout.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegalLayoutComponent],
   template: `
-    <app-legal-layout title="Privacy Policy">
+    <app-legal-layout title="Privacy Policy" lastUpdated="December 2026">
       <h2>1. Overview</h2>
       <p>
         This Privacy Policy explains how CareVoice ("we", "us") collects, uses, and protects
@@ -52,18 +53,37 @@ import { LegalLayoutComponent } from './legal-layout.component';
         may unsubscribe at any time.
       </p>
 
-      <h2>6. Your rights</h2>
+      <h2>6. Third-party services on this website</h2>
+      <ul>
+        <li>
+          <strong>Formspree</strong> receives the email address you submit to the waitlist and
+          forwards it to us. It is used only to deliver waitlist sign-ups.
+        </li>
+        <li>
+          <strong>YouTube</strong> — the walkthrough video is embedded in privacy-enhanced mode
+          (youtube-nocookie.com) and loads only after you press play. The preview image is served
+          from this website.
+        </li>
+      </ul>
+      <p>
+        This website does not use analytics or advertising cookies, and fonts and images are served
+        from our own domain.
+      </p>
+
+      <h2>7. Your rights</h2>
       <p>
         You may request access to, correction of, or deletion of your personal information, subject
         to legal and clinical record-keeping obligations.
       </p>
 
-      <h2>7. Contact</h2>
+      <h2>8. Contact</h2>
       <p>
         Questions about this policy can be sent to
-        <a href="mailto:privacy&#64;carevoice.io">privacy&#64;carevoice.io</a>.
+        <a [href]="'mailto:' + contact.privacy">{{ contact.privacy }}</a>.
       </p>
     </app-legal-layout>
   `
 })
-export class PrivacyComponent {}
+export class PrivacyComponent {
+  protected readonly contact = CONTACT;
+}

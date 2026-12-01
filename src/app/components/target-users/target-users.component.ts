@@ -31,17 +31,7 @@ import { IconComponent } from '../icon/icon.component';
               <ul class="check-list target-users__list">
                 @for (item of plan.audience.highlights; track item) {
                   <li>
-                    <svg
-                      class="check-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.5"
-                      stroke-linecap="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
+                    <app-icon class="check-icon" name="check" [size]="18" [strokeWidth]="2.5" />
                     {{ item }}
                   </li>
                 }

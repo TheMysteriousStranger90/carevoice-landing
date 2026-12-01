@@ -1,8 +1,8 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { LaunchBannerComponent, timeLeft } from './launch-banner.component';
-import { environment } from '../../../environments/environment';
+import { LaunchBannerComponent, timeLeft, WAITLIST_ENDPOINT } from './launch-banner.component';
 import { LAUNCH } from '../../content/site';
 
 describe('timeLeft', () => {
@@ -17,6 +17,8 @@ describe('timeLeft', () => {
   });
 });
 
+const ENDPOINT = 'https://formspree.test/f/waitlist';
+
 describe('LaunchBannerComponent', () => {
   let fixture: ComponentFixture<LaunchBannerComponent>;
   let component: LaunchBannerComponent;
@@ -24,13 +26,18 @@ describe('LaunchBannerComponent', () => {
 
   const host = () => fixture.nativeElement as HTMLElement;
 
-  async function setup(now?: number): Promise<void> {
+  async function setup(now?: number, endpoint = ENDPOINT): Promise<void> {
     if (now !== undefined) {
       jest.useFakeTimers({ now });
     }
     await TestBed.configureTestingModule({
       imports: [LaunchBannerComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: WAITLIST_ENDPOINT, useValue: endpoint }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(LaunchBannerComponent);
@@ -50,12 +57,12 @@ describe('LaunchBannerComponent', () => {
     beforeEach(() => setup());
 
     it('rejects an invalid email and sends no request', () => {
-      component.waitlistForm.setValue({ email: 'not-an-email' });
+      component.waitlistForm.setValue({ email: 'not-an-email', website: '' });
       component.onSubmit();
 
       expect(component.showError()).toBe(true);
       expect(component.submitted()).toBe(false);
-      httpMock.expectNone(environment.waitlistEndpoint);
+      httpMock.expectNone(ENDPOINT);
     });
 
     it('links the error message to the input (aria-invalid + aria-describedby)', async () => {
@@ -63,7 +70,7 @@ describe('LaunchBannerComponent', () => {
       expect(input.getAttribute('aria-invalid')).toBeNull();
       expect(input.getAttribute('aria-describedby')).toBeNull();
 
-      component.waitlistForm.setValue({ email: 'nope' });
+      component.waitlistForm.setValue({ email: 'nope', website: '' });
       component.onSubmit();
       fixture.detectChanges();
 
@@ -74,7 +81,7 @@ describe('LaunchBannerComponent', () => {
     });
 
     it('clears the error as soon as the person edits the field', () => {
-      component.waitlistForm.setValue({ email: 'nope' });
+      component.waitlistForm.setValue({ email: 'nope', website: '' });
       component.onSubmit();
       expect(component.showError()).toBe(true);
 
@@ -83,10 +90,10 @@ describe('LaunchBannerComponent', () => {
     });
 
     it('posts a valid email to Formspree and shows success', () => {
-      component.waitlistForm.setValue({ email: 'therapist@example.com' });
+      component.waitlistForm.setValue({ email: 'therapist@example.com', website: '' });
       component.onSubmit();
 
-      const req = httpMock.expectOne(environment.waitlistEndpoint);
+      const req = httpMock.expectOne(ENDPOINT);
       expect(req.request.method).toBe('POST');
       expect(req.request.body.email).toBe('therapist@example.com');
       expect(component.loading()).toBe(true);
@@ -104,9 +111,9 @@ describe('LaunchBannerComponent', () => {
       expect(region?.getAttribute('aria-live')).toBe('polite');
       expect(region?.textContent?.trim()).toBe('');
 
-      component.waitlistForm.setValue({ email: 'therapist@example.com' });
+      component.waitlistForm.setValue({ email: 'therapist@example.com', website: '' });
       component.onSubmit();
-      httpMock.expectOne(environment.waitlistEndpoint).flush({ ok: true });
+      httpMock.expectOne(ENDPOINT).flush({ ok: true });
       fixture.detectChanges();
 
       // Same element, now with content: assistive tech announces the change.
@@ -114,17 +121,51 @@ describe('LaunchBannerComponent', () => {
       expect(region?.textContent).toContain("You're on the list!");
     });
 
+    it('silently drops submissions that fill the honeypot', () => {
+      component.waitlistForm.setValue({ email: 'bot@example.com', website: 'https://spam.test' });
+      component.onSubmit();
+
+      expect(component.submitted()).toBe(true);
+      httpMock.expectNone(ENDPOINT);
+    });
+
+    it('keeps the honeypot out of the tab order and away from assistive tech', () => {
+      const hp = host().querySelector<HTMLInputElement>('#waitlist-website')!;
+      expect(hp.tabIndex).toBe(-1);
+      expect(hp.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it('links to the privacy policy next to the form', () => {
+      const link = host().querySelector<HTMLAnchorElement>('.launch-banner__disclaimer a');
+      expect(link?.getAttribute('href')).toBe('/privacy');
+    });
+
     it('surfaces an error message when the request fails', () => {
-      component.waitlistForm.setValue({ email: 'therapist@example.com' });
+      component.waitlistForm.setValue({ email: 'therapist@example.com', website: '' });
       component.onSubmit();
 
       httpMock
-        .expectOne(environment.waitlistEndpoint)
+        .expectOne(ENDPOINT)
         .flush({ error: 'boom' }, { status: 500, statusText: 'Server Error' });
 
       expect(component.loading()).toBe(false);
       expect(component.submitted()).toBe(false);
       expect(component.submitError()).toBeTruthy();
+    });
+  });
+
+  describe('waitlist form without an endpoint (development)', () => {
+    beforeEach(() => setup(undefined, ''));
+
+    it('simulates success and sends nothing', () => {
+      const info = jest.spyOn(console, 'info').mockImplementation(() => undefined);
+      component.waitlistForm.setValue({ email: 'therapist@example.com', website: '' });
+      component.onSubmit();
+
+      expect(component.submitted()).toBe(true);
+      expect(info).toHaveBeenCalled();
+      httpMock.expectNone(() => true);
+      info.mockRestore();
     });
   });
 

@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { CONTACT } from '../../content/site';
 import { LegalLayoutComponent } from './legal-layout.component';
 
 @Component({
@@ -53,9 +54,11 @@ import { LegalLayoutComponent } from './legal-layout.component';
       <h2>7. Contact</h2>
       <p>
         Questions about these terms can be sent to
-        <a href="mailto:legal&#64;carevoice.io">legal&#64;carevoice.io</a>.
+        <a [href]="'mailto:' + contact.legal">{{ contact.legal }}</a>.
       </p>
     </app-legal-layout>
   `
 })
-export class TermsComponent {}
+export class TermsComponent {
+  protected readonly contact = CONTACT;
+}

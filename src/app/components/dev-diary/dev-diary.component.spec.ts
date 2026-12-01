@@ -27,6 +27,12 @@ describe('DevDiaryComponent', () => {
     expect(host().querySelector('section')?.id).toBe('progress');
   });
 
+  it('serves every slide image locally (no third-party request before the video is played)', () => {
+    for (const shot of component.shots) {
+      expect(shot.src).toMatch(/^screenshots\//);
+    }
+  });
+
   describe('tabs semantics', () => {
     it('renders a tablist of real tabs controlling one tabpanel', () => {
       expect(tabs()).toHaveLength(component.shots.length);

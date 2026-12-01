@@ -45,10 +45,6 @@ import type { IconName } from './icon-names';
           <circle cx="12" cy="12" r="10" />
           <polyline points="9 12 12 15 16 9" />
         }
-        @case ('clock') {
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
-        }
         @case ('device') {
           <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
           <line x1="12" y1="18" x2="12.01" y2="18" />
@@ -124,6 +120,10 @@ import type { IconName } from './icon-names';
           <circle cx="9" cy="7" r="4" />
           <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        }
+        @case ('x') {
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
         }
       }
     </svg>
