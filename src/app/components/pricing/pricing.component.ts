@@ -42,30 +42,9 @@ import { IconComponent } from '../icon/icon.component';
                 @for (feat of plan.features; track feat.text) {
                   <li>
                     @if (feat.included) {
-                      <svg
-                        class="check-icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
+                      <app-icon class="check-icon" name="check" [size]="18" [strokeWidth]="2.5" />
                     } @else {
-                      <svg
-                        class="cross-icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
+                      <app-icon class="cross-icon" name="x" [size]="18" [strokeWidth]="2.5" />
                     }
                     <span [class.pricing__feat--unavailable]="!feat.included">
                       @if (!feat.included) {

@@ -23,9 +23,6 @@ yarn-error.log
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# Visual Studio Code
-.vscode/
-
 # Miscellaneous
 /.angular/cache
 .sass-cache/

@@ -1,13 +1,15 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
+import { SECTIONS } from '../../content/site';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-soap-format',
-  imports: [RevealDirective, UpperCasePipe],
+  imports: [RevealDirective, UpperCasePipe, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="section soap-format" id="soap-format">
+    <section class="section soap-format" [id]="sectionId">
       <div class="container">
         <div class="soap-format__layout">
           <!-- Left: Explanation -->
@@ -22,17 +24,12 @@ import { RevealDirective } from '../../directives/reveal.directive';
             <ul class="check-list soap-format__features">
               @for (feat of features; track feat) {
                 <li>
-                  <svg
+                  <app-icon
                     class="check-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="9 12 12 15 16 9" />
-                  </svg>
+                    name="check-circle"
+                    [size]="18"
+                    [strokeWidth]="2.5"
+                  />
                   {{ feat }}
                 </li>
               }
@@ -59,6 +56,8 @@ import { RevealDirective } from '../../directives/reveal.directive';
   styleUrls: ['./soap-format.component.scss']
 })
 export class SoapFormatComponent {
+  readonly sectionId = SECTIONS.soap.id;
+
   readonly features = [
     'Up to 10,000 characters per section',
     'Uncertain content flagged for therapist review',
@@ -87,7 +86,7 @@ export class SoapFormatComponent {
       name: 'Assessment',
       description:
         'Clinical analysis: current ICD-10 diagnosis, progress toward treatment goals, clinical judgment.',
-      example: 'MDD, recurrent, moderate (F32.2). Partial response to current regimen.'
+      example: 'MDD, recurrent, moderate (F33.1). Partial response to treatment so far.'
     },
     {
       key: 'p',

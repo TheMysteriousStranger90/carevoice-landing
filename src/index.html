@@ -9,10 +9,6 @@
       name="description"
       content="CareVoice helps psychotherapists turn session recordings into structured SOAP note drafts to review and sign. AI documentation platform built to support HIPAA compliance. Launching early 2027."
     />
-    <meta
-      name="keywords"
-      content="psychotherapy notes, SOAP notes, AI therapy documentation, HIPAA, speech to text, mental health EHR, clinical documentation, therapist tools"
-    />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="Bohdan Harabadzhyu" />
     <link rel="canonical" href="https://themysteriousstranger90.github.io/carevoice-landing/" />
@@ -28,8 +24,19 @@
       property="og:url"
       content="https://themysteriousstranger90.github.io/carevoice-landing/"
     />
-    <meta name="twitter:card" content="summary" />
+    <meta
+      property="og:image"
+      content="https://themysteriousstranger90.github.io/carevoice-landing/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CareVoice therapist dashboard" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CareVoice — AI-Powered Therapy Documentation" />
+    <meta
+      name="twitter:image"
+      content="https://themysteriousstranger90.github.io/carevoice-landing/og-image.png"
+    />
     <meta
       name="twitter:description"
       content="Dictate sessions. AI drafts the notes. Built to support HIPAA compliance."
@@ -37,12 +44,6 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="mask-icon" href="favicon.svg" color="#1f6feb" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900;1,14..32,400&display=swap"
-      rel="stylesheet"
-    />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -53,16 +54,33 @@
         "description": "AI-powered SOAP note generation for mental health professionals, built to support HIPAA compliance. Turn a session recording into a structured SOAP note draft to review and sign.",
         "url": "https://themysteriousstranger90.github.io/carevoice-landing/",
         "softwareVersion": "Pre-launch",
-        "datePublished": "2027-03-01",
         "author": {
           "@type": "Person",
           "name": "Bohdan Harabadzhyu",
           "url": "https://bohdan-harabadzhyu-homepage.vercel.app/"
         },
         "offers": [
-          { "@type": "Offer", "name": "Solo", "price": "29", "priceCurrency": "USD" },
-          { "@type": "Offer", "name": "Practice", "price": "79", "priceCurrency": "USD" },
-          { "@type": "Offer", "name": "Clinic", "price": "299", "priceCurrency": "USD" }
+          {
+            "@type": "Offer",
+            "name": "Solo",
+            "price": "29",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/PreOrder"
+          },
+          {
+            "@type": "Offer",
+            "name": "Practice",
+            "price": "79",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/PreOrder"
+          },
+          {
+            "@type": "Offer",
+            "name": "Clinic",
+            "price": "299",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/PreOrder"
+          }
         ]
       }
     </script>

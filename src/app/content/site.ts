@@ -3,6 +3,18 @@
  * component (section names, launch timing, contact points, claims) lives here.
  */
 
+/**
+ * Canonical address and default page metadata. GitHub Pages is the primary host;
+ * src/index.html, public/sitemap.xml and public/robots.txt repeat these values and
+ * content.spec.ts keeps them in sync.
+ */
+export const SITE = {
+  url: 'https://themysteriousstranger90.github.io/carevoice-landing/',
+  title: 'CareVoice — AI-Powered SOAP Notes for Therapists',
+  description:
+    'CareVoice helps psychotherapists turn session recordings into structured SOAP note drafts to review and sign. AI documentation platform built to support HIPAA compliance. Launching early 2027.'
+} as const;
+
 export const LAUNCH = {
   /**
    * Target launch moment, in UTC so every visitor counts down to the same
@@ -16,7 +28,9 @@ export const LAUNCH = {
 } as const;
 
 export const CONTACT = {
-  compliance: 'compliance@carevoice.io'
+  compliance: 'compliance@carevoice.io',
+  privacy: 'privacy@carevoice.io',
+  legal: 'legal@carevoice.io'
 } as const;
 
 /** One name per section, used by the navbar, footer and section headings. */

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AUTHOR, COMPLIANCE_COPY, FOOTER_GROUPS, LAUNCH, SECTIONS } from '../../content/site';
+import { AUTHOR, COMPLIANCE_COPY, FOOTER_GROUPS, LAUNCH } from '../../content/site';
 import { IconComponent } from '../icon/icon.component';
 import { LogoComponent } from '../logo/logo.component';
 
@@ -137,6 +137,4 @@ export class FooterComponent {
   readonly launch = LAUNCH;
   readonly compliance = COMPLIANCE_COPY;
   readonly homeId = 'home';
-
-  protected readonly sections = SECTIONS;
 }

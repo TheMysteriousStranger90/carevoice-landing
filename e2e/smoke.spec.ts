@@ -2,15 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 const WAITLIST_ENDPOINT = '**/formspree.io/**';
 
-/** Fails a test on uncaught exceptions and console errors (ignores blocked third-party fonts). */
+/** Fails a test on uncaught exceptions and console errors. */
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => {
-    if (
-      m.type() === 'error' &&
-      !/fonts\.(googleapis|gstatic)|Failed to load resource/.test(m.text())
-    ) {
+    if (m.type() === 'error') {
       errors.push(`console: ${m.text()}`);
     }
   });

@@ -16,7 +16,7 @@ import { IconComponent } from '../icon/icon.component';
       <div class="container hero__container">
         <!-- Launch badge -->
         <div class="hero__badge">
-          <span class="hero__badge-dot"></span>
+          <span class="hero__badge-dot" aria-hidden="true"></span>
           <span>Launching {{ launch.label }} &nbsp;·&nbsp; Join the Waitlist</span>
         </div>
 
@@ -104,17 +104,17 @@ import { IconComponent } from '../icon/icon.component';
               <div class="mockup__section mockup__section--a">
                 <div class="mockup__section-label">A — Assessment</div>
                 <p>
-                  Major Depressive Disorder, recurrent episode, moderate severity (ICD-10: F32.2).
-                  Patient shows partial response to current medication with improvement in sleep but
-                  persistent cognitive symptoms and low energy.
+                  Major Depressive Disorder, recurrent episode, moderate severity (ICD-10: F33.1).
+                  Partial response to treatment so far: sleep has improved, but cognitive symptoms
+                  and low energy persist.
                 </p>
               </div>
               <div class="mockup__section mockup__section--p">
                 <div class="mockup__section-label">P — Plan</div>
                 <p>
-                  Continue current medication regimen; monitor sleep quality, energy levels, and
-                  concentration. Consider augmenting therapy with cognitive behavioral strategies.
-                  Schedule follow-up in one week to assess progress.
+                  Continue weekly CBT; introduce behavioral activation to address low energy.
+                  Monitor sleep, energy and concentration; coordinate with prescribing provider as
+                  needed. Schedule follow-up in one week to assess progress.
                 </p>
               </div>
             </div>

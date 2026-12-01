@@ -36,7 +36,7 @@ import { IconComponent } from '../icon/icon.component';
 
         <!-- Security badges strip -->
         <div class="security__strip" appReveal>
-          <span class="security__strip-label">SECURITY</span>
+          <span class="security__strip-label">Security</span>
           @for (badge of badges; track badge.text) {
             <div class="security__badge">
               <app-icon [name]="badge.icon" [size]="14" [strokeWidth]="2" />

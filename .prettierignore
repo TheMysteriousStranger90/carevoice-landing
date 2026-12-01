@@ -9,3 +9,4 @@ package-lock.json
 public/
 assets-src/
 *.md
+.claude/

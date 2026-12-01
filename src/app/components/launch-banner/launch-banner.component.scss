@@ -205,6 +205,21 @@
     text-align: center;
   }
 
+  &__link {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  // Honeypot field: kept out of view without display:none, which some bots detect.
+  &__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
   // Success state
   &__success {
     display: flex;

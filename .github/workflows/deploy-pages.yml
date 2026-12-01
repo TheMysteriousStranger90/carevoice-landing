@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # Angular 22 needs Node >= 22.22; the version lives in .nvmrc / package.json "engines".
           node-version-file: .nvmrc
@@ -39,13 +39,13 @@ jobs:
       - name: Build
         run: npm run build:pages
 
-      # GitHub Pages has no SPA rewrite; serving 404.html as a copy of index.html
-      # lets deep links like /carevoice-landing/privacy boot the Angular router.
+      # Real pages are prerendered (privacy/index.html, …). For any other path GitHub Pages
+      # serves 404.html: a copy of the client-rendered shell, whose router redirects home.
       - name: Add SPA 404 fallback
-        run: cp ./dist/carevoice-landing/browser/index.html ./dist/carevoice-landing/browser/404.html
+        run: cp ./dist/carevoice-landing/browser/index.csr.html ./dist/carevoice-landing/browser/404.html
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist/carevoice-landing/browser
 
@@ -58,4 +58,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

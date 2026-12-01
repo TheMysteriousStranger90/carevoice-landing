@@ -5,15 +5,25 @@ import {
   computed,
   DestroyRef,
   inject,
+  InjectionToken,
   signal
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { LAUNCH, SECTIONS } from '../../content/site';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { IconComponent } from '../icon/icon.component';
+
+/**
+ * Where waitlist sign-ups are POSTed (Formspree). Empty in development so local runs
+ * never add entries to the real list; tests provide their own URL.
+ */
+export const WAITLIST_ENDPOINT = new InjectionToken<string>('WAITLIST_ENDPOINT', {
+  factory: () => environment.waitlistEndpoint
+});
 
 export interface Countdown {
   days: number;
@@ -40,7 +50,7 @@ export function timeLeft(target: number, now: number): Countdown {
 
 @Component({
   selector: 'app-launch-banner',
-  imports: [ReactiveFormsModule, RevealDirective, DecimalPipe, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, RevealDirective, DecimalPipe, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section launch-banner" [id]="sectionId">
@@ -124,11 +134,23 @@ export function timeLeft(target: number, now: number): Countdown {
                   {{ loading() ? 'Joining…' : 'Join Waitlist' }}
                 </button>
               </div>
+              <!-- Honeypot: invisible to people and assistive tech; bots that fill it are ignored -->
+              <div class="launch-banner__hp" aria-hidden="true">
+                <label for="waitlist-website">Leave this field empty</label>
+                <input
+                  id="waitlist-website"
+                  type="text"
+                  formControlName="website"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
               @if (submitError()) {
                 <p class="launch-banner__submit-error" role="alert">{{ submitError() }}</p>
               }
               <p class="launch-banner__disclaimer">
-                No spam, ever. We'll only reach out with launch news and early access invites.
+                No spam, ever. We'll only reach out with launch news and early access invites. See
+                our <a routerLink="/privacy" class="launch-banner__link">Privacy Policy</a>.
               </p>
             }
 
@@ -160,6 +182,7 @@ export class LaunchBannerComponent {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly endpoint = inject(WAITLIST_ENDPOINT);
 
   readonly launch = LAUNCH;
   readonly sectionId = SECTIONS.waitlist.id;
@@ -179,7 +202,9 @@ export class LaunchBannerComponent {
   readonly submitError = signal<string | null>(null);
 
   readonly waitlistForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]]
+    email: ['', [Validators.required, Validators.email]],
+    /** Honeypot (see template). */
+    website: ['']
   });
 
   private readonly now = signal(Date.now());
@@ -230,11 +255,26 @@ export class LaunchBannerComponent {
     this.clearErrors();
     this.loading.set(true);
 
-    const email = this.waitlistForm.value.email;
+    const { email, website } = this.waitlistForm.value;
+
+    if (website) {
+      // Honeypot filled: almost certainly a bot. Pretend it worked, send nothing.
+      this.loading.set(false);
+      this.submitted.set(true);
+      return;
+    }
+
+    if (!this.endpoint) {
+      // Development build: no endpoint configured, so nothing leaves the machine.
+      console.info('[waitlist] No endpoint configured; simulating a successful sign-up.');
+      this.loading.set(false);
+      this.submitted.set(true);
+      return;
+    }
 
     this.http
       .post(
-        environment.waitlistEndpoint,
+        this.endpoint,
         { email, _subject: 'New CareVoice waitlist signup' },
         { headers: { Accept: 'application/json' } }
       )

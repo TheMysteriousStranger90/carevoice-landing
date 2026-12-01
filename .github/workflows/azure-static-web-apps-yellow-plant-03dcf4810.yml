@@ -14,25 +14,31 @@ permissions:
   pull-requests: write # lets the deploy action comment the staging URL on pull requests
 
 jobs:
+  # On pull requests ci.yml already runs the same gate, so it only runs here on push.
   verify:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event_name == 'push'
     uses: ./.github/workflows/verify.yml
 
   build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    # always() lets the PR preview deploy run although `verify` was skipped; on push a
+    # failed verify still blocks the production deploy.
+    if: >-
+      always() && needs.verify.result != 'failure' && needs.verify.result != 'cancelled' &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed'))
     needs: verify
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           lfs: false
 
       # Build here (instead of letting Oryx build) so the Node version is pinned and the
       # exact artifact that passed verification is what gets deployed.
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm

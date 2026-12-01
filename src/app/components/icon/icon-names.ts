@@ -24,7 +24,7 @@ export const ICON_NAMES = [
   'upload',
   'user',
   'users',
-  'clock'
+  'x'
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

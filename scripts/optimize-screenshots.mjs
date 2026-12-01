@@ -8,6 +8,9 @@
  *
  * Re-shooting a screenshot? Drop the new PNG into assets-src/screenshots (same name)
  * and re-run this script.
+ *
+ * Also writes public/og-image.png (1200×630, the Open Graph / Twitter preview) from
+ * dashboard.png.
  */
 import { readdir, mkdir } from 'node:fs/promises';
 import { join, parse } from 'node:path';
@@ -47,6 +50,23 @@ for (const file of files) {
   }
   inBytes += meta.size ?? 0;
   console.log(`${file}: ${meta.width}x${meta.height}`);
+}
+
+// Social preview image: the size Open Graph and Twitter large cards expect.
+const OG = { width: 1200, height: 630, source: 'dashboard.png' };
+{
+  const input = sharp(join(srcDir, OG.source));
+  const meta = await input.metadata();
+  const ratio = OG.width / OG.height;
+  const cropHeight = Math.min(meta.height, Math.round(meta.width / ratio));
+  const cropWidth = Math.min(meta.width, Math.round(cropHeight * ratio));
+  const info = await input
+    .extract({ left: 0, top: 0, width: cropWidth, height: cropHeight })
+    .resize({ width: OG.width, height: OG.height })
+    .png({ compressionLevel: 9, palette: true })
+    .toFile(join(root, 'public', 'og-image.png'));
+  outBytes += info.size;
+  console.log(`og-image.png: ${OG.width}x${OG.height} from ${OG.source}`);
 }
 
 const kb = (n) => `${Math.round(n / 1024)} kB`;

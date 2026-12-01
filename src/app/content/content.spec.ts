@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { ICON_NAMES } from '../components/icon/icon-names';
 import { FEATURES } from './features';
 import { PIPELINE_STEPS } from './pipeline';
@@ -8,6 +8,11 @@ import { FOOTER_GROUPS, NAV_LINKS, SECTIONS } from './site';
 import { SECURITY_BADGES, SECURITY_ITEMS } from './security';
 
 const SRC = resolve(__dirname, '..', '..');
+
+/** Repo-relative path with forward slashes, so assertions read the same on Windows and POSIX. */
+function display(file: string): string {
+  return `src/${relative(SRC, file).split(sep).join('/')}`;
+}
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -91,7 +96,8 @@ describe('guard: claims we deliberately removed must not come back', () => {
     ['made-up waitlist size', /240\+/],
     ['unsourced time-saving stat', /\b40 min\b/i],
     ['trial CTA before launch', /Start Free Trial/i],
-    ['unconfirmed "no credit card" promise', /No credit card/i]
+    ['unconfirmed "no credit card" promise', /No credit card/i],
+    ['wrong ICD-10 code for recurrent moderate MDD (F32.2 is single episode, severe)', /F32\.2/]
   ];
 
   const files = [
@@ -101,7 +107,7 @@ describe('guard: claims we deliberately removed must not come back', () => {
 
   it.each(banned)('has no %s', (_label, pattern) => {
     const offenders = files.filter((f) => pattern.test(readFileSync(f, 'utf8')));
-    expect(offenders.map((f) => f.replace(SRC, 'src'))).toEqual([]);
+    expect(offenders.map(display)).toEqual([]);
   });
 
   it('states the BAA limitation next to the pricing plans', () => {
@@ -127,8 +133,6 @@ describe('guard: no sanitiser bypass for markup', () => {
 
   it('keeps bypassSecurityTrustResourceUrl to the single, validated YouTube embed', () => {
     const hits = sources.filter((f) => /bypassSecurityTrust/.test(readFileSync(f, 'utf8')));
-    expect(hits.map((f) => f.replace(SRC, 'src'))).toEqual([
-      'src/app/components/dev-diary/dev-diary.component.ts'
-    ]);
+    expect(hits.map(display)).toEqual(['src/app/components/dev-diary/dev-diary.component.ts']);
   });
 });
