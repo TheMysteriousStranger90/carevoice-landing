@@ -10,13 +10,16 @@
  * add small inline scripts (event-replay contract, stylesheet loader); each one is
  * allowed by its SHA-256 hash, so no 'unsafe-inline' is needed for scripts.
  *
+ * It also fails the build if a page references an asset by a root-absolute URL (see
+ * assertUrlsRespectBaseHref), which would break under the GitHub Pages base href.
+ *
  * Keep the third-party origins below in sync with what the page actually uses:
  * Formspree (waitlist POST) and the youtube-nocookie embed.
  */
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = process.argv[2] ?? join(root, 'dist', 'carevoice-landing', 'browser');
@@ -53,6 +56,26 @@ async function htmlFiles(dir) {
   return nested.flat();
 }
 
+/**
+ * Root-absolute URLs ignore <base href>: under GitHub Pages (base /carevoice-landing/) a
+ * reference such as url("/media/font.woff2") 404s. URLs must be relative, or start with
+ * the base href (as the router's links do).
+ */
+export function assertUrlsRespectBaseHref(html) {
+  const base = html.match(/<base href="([^"]*)"/)?.[1] ?? '/';
+  if (base === '/') {
+    return;
+  }
+  const urls = [
+    ...html.matchAll(/(?:url\(\s*["']?|\s(?:src|href|srcset)=["'])(\/(?!\/)[^"')\s]*)/g)
+  ]
+    .map((m) => m[1])
+    .filter((url) => !url.startsWith(base));
+  if (urls.length > 0) {
+    throw new Error(`URL(s) that bypass <base href="${base}">: ${urls.join(', ')}`);
+  }
+}
+
 export function addCsp(html) {
   if (html.includes(MARKER)) {
     throw new Error('page already has a CSP meta tag');
@@ -76,18 +99,31 @@ export function addCsp(html) {
 
   // Right after <meta charset> (which must stay within the first 1024 bytes) and before
   // any script or stylesheet, so the policy governs everything that follows.
-  const charset = /<meta charset="utf-8">/i;
+  const charset = /<meta charset="utf-8"\s*\/?>/i;
   if (!charset.test(html)) {
     throw new Error('expected <meta charset="utf-8"> to anchor the CSP tag');
   }
   return html.replace(charset, (tag) => `${tag}\n    ${meta}`);
 }
 
-const files = await htmlFiles(dist);
-if (files.length === 0) {
-  throw new Error(`No HTML files in ${dist}; run the build first.`);
+async function main() {
+  const files = await htmlFiles(dist);
+  if (files.length === 0) {
+    throw new Error(`No HTML files in ${dist}; run the build first.`);
+  }
+  for (const file of files) {
+    const html = await readFile(file, 'utf8');
+    try {
+      assertUrlsRespectBaseHref(html);
+      await writeFile(file, addCsp(html));
+    } catch (error) {
+      throw new Error(`${file}: ${error.message}`);
+    }
+  }
+  console.log(`CSP added to ${files.length} HTML files in ${dist}`);
 }
-for (const file of files) {
-  await writeFile(file, addCsp(await readFile(file, 'utf8')));
+
+// Run only when executed directly, so the checks can be imported on their own.
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await main();
 }
-console.log(`CSP added to ${files.length} HTML files in ${dist}`);
