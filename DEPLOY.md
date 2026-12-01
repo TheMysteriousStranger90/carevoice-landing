@@ -20,7 +20,10 @@ relies on it instead of running the gate a second time.
 The build is **prerendered** (`outputMode: "static"`): `index.html`, `privacy/index.html`,
 `terms/index.html` and `hipaa/index.html` contain the rendered page, plus `index.csr.html`, an empty
 client-rendered shell used as the fallback for unknown paths. After `ng build`, `scripts/csp.mjs`
-adds a hash-based `Content-Security-Policy` `<meta>` tag to every HTML file.
+adds a hash-based `Content-Security-Policy` `<meta>` tag to every HTML file. It also fails the
+build if a page references a URL like `/media/…` that bypasses `<base href>` — such URLs work on
+Azure (base `/`) but 404 on GitHub Pages (base `/carevoice-landing/`). For the same reason critical
+CSS inlining is off (`inlineCritical: false` in `angular.json`): it rewrote font URLs that way.
 
 ---
 
